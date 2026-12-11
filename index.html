@@ -1,0 +1,408 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Forgotten Toy Shop</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#100e13;color:#fff;
+ font-family:Georgia,serif;
+}
+#game{
+ min-height:100vh;
+ display:flex;flex-direction:column;
+}
+header{
+ padding:14px 22px;
+ background:#17131a;
+ display:flex;justify-content:space-between;
+ align-items:center;border-bottom:2px solid #725333;
+}
+header h2{margin:0;color:#e7bd78;letter-spacing:2px}
+#timer{font-size:22px;color:#f4cb83}
+main{width:min(1050px,96%);margin:auto;padding:20px}
+#scene{
+ position:relative;
+ height:490px;
+ border:5px solid #68482d;
+ border-radius:9px;
+ overflow:hidden;
+ background:
+ linear-gradient(90deg,rgba(0,0,0,.55),transparent 30%,transparent 70%,rgba(0,0,0,.55)),
+ linear-gradient(#38251c,#201713 65%,#120e0b);
+ box-shadow:0 0 40px #000;
+}
+#scene:before{
+ content:"";position:absolute;inset:0;
+ background:radial-gradient(ellipse at 50% 40%,transparent 15%,rgba(0,0,0,.65) 100%);
+ pointer-events:none;
+}
+.wall{
+ position:absolute;left:0;right:0;top:0;height:65%;
+ background:repeating-linear-gradient(90deg,#38271f 0px,#493126 90px,#38271f 94px);
+ border-bottom:10px solid #69472d;
+}
+.floor{
+ position:absolute;bottom:0;height:35%;width:100%;
+ background:repeating-linear-gradient(0deg,#39251b 0px,#39251b 36px,#24170f 38px);
+}
+.window{
+ position:absolute;left:7%;top:8%;
+ width:145px;height:180px;
+ border:9px solid #704c30;
+ background:linear-gradient(#171f36,#29253b);
+ box-shadow:inset 0 0 30px #000;
+}
+.window:before{
+ content:"";position:absolute;left:47%;height:100%;width:8px;background:#704c30;
+}
+.window:after{
+ content:"";position:absolute;top:48%;width:100%;height:8px;background:#704c30;
+}
+.shelf{
+ position:absolute;right:5%;top:12%;
+ width:230px;height:255px;
+ background:repeating-linear-gradient(0deg,#76502e 0px,#76502e 9px,#352116 10px,#352116 85px);
+ border:8px solid #4c301c;
+}
+.toy{
+ position:absolute;font-size:42px;
+ filter:drop-shadow(0 5px 3px #000);
+}
+#bear{left:12%;top:47%;cursor:pointer}
+#clock{left:42%;top:16%;cursor:pointer;font-size:67px}
+#chest{left:43%;bottom:7%;cursor:pointer;font-size:83px}
+#book{right:17%;top:22%;cursor:pointer}
+#key{left:25%;bottom:12%;cursor:pointer}
+#door{
+ position:absolute;right:37%;bottom:0;
+ width:135px;height:260px;
+ background:linear-gradient(90deg,#28170f,#70482c,#3a2115);
+ border:9px solid #26150d;
+ border-radius:55px 55px 0 0;
+ cursor:pointer;
+ display:flex;justify-content:center;align-items:center;
+ font-size:35px;
+ box-shadow:inset 0 0 30px #000;
+}
+#door span{margin-left:80px;color:#d3a64d}
+#objects{position:absolute;inset:0;pointer-events:none}
+.clickable{pointer-events:auto}
+#message{
+ background:#211b20;border:1px solid #78552f;
+ padding:15px;border-radius:8px;
+ margin-top:14px;min-height:85px;
+ color:#f0d6ad;line-height:1.6;
+}
+.controls{
+ display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;
+}
+button{
+ background:#76502d;color:white;
+ border:1px solid #c89a5b;
+ border-radius:6px;padding:12px 18px;
+ font-size:15px;cursor:pointer;
+}
+button:hover{background:#a06c38}
+#inventory{
+ margin-top:14px;background:#211b20;
+ border:1px solid #61452d;padding:12px;
+ border-radius:8px;
+}
+#inventory span{margin-right:12px;color:#eac98e}
+#overlay{
+ position:fixed;inset:0;background:#08070af2;
+ display:flex;align-items:center;justify-content:center;
+ z-index:10;padding:20px;text-align:center;
+}
+.panel{
+ max-width:600px;background:#211a1b;
+ border:2px solid #b58a50;padding:35px;
+ border-radius:12px;box-shadow:0 0 50px #000;
+}
+.panel h1{color:#e9bd75;font-size:38px}
+.panel p{line-height:1.8;color:#e2d5c3}
+#modal{
+ position:fixed;inset:0;background:#000b;
+ display:none;align-items:center;justify-content:center;
+ z-index:5;padding:20px;
+}
+#modal .panel{width:100%}
+input{
+ background:#100d10;color:white;border:1px solid #b58a50;
+ padding:12px;width:180px;font-size:20px;text-align:center;
+ margin:12px;
+}
+.small{font-size:13px;color:#b7a18a}
+@media(max-width:600px){
+ #scene{height:420px}
+ .shelf{width:145px}
+ #door{right:35%;width:110px}
+ .toy{font-size:35px}
+ header h2{font-size:15px}
+}
+</style>
+</head>
+<body>
+<div id="game">
+<header>
+<h2>THE FORGOTTEN TOY SHOP</h2>
+<div id="timer">30:00</div>
+</header>
+<main>
+<h2 id="roomTitle">The Old Toy Shop</h2>
+<div id="scene">
+<div class="wall"></div>
+<div class="floor"></div>
+<div class="window"></div>
+<div class="shelf"></div>
+<div id="door" onclick="interact('door')">🔒<span>●</span></div>
+<div id="bear" class="toy clickable" onclick="interact('bear')">🧸</div>
+<div id="clock" class="toy clickable" onclick="interact('clock')">🕰️</div>
+<div id="chest" class="toy clickable" onclick="interact('chest')">🧰</div>
+<div id="book" class="toy clickable" onclick="interact('book')">📕</div>
+<div id="key" class="toy clickable" onclick="interact('key')">🔑</div>
+</div>
+
+<div id="message">
+The shopkeeper has disappeared. Find a way out!
+Look around carefully. Every object might hide a clue.
+</div>
+
+<div class="controls">
+<button onclick="showHint()">💡 Hint</button>
+<button onclick="showInventory()">🎒 Inventory</button>
+<button onclick="showMap()">🗺️ Room map</button>
+</div>
+
+<div id="inventory">
+<strong>YOUR ITEMS:</strong> <span id="items">Empty</span>
+</div>
+</main>
+</div>
+
+<div id="overlay">
+<div class="panel">
+<h1>THE FORGOTTEN TOY SHOP</h1>
+<p>Many years ago, a mysterious toy maker built a shop filled with secret rooms and hidden treasures.</p>
+<p>One evening, the door locked behind you. You have <b>30 minutes</b> to solve the mysteries, discover the secret passage, and escape!</p>
+<p class="small">Look carefully. Click objects. Collect clues. Think like a detective.</p>
+<button onclick="startGame()">ENTER THE SHOP</button>
+</div>
+</div>
+
+<div id="modal">
+<div class="panel">
+<h2 id="modalTitle">Locked!</h2>
+<p id="modalText"></p>
+<div id="modalInput"></div>
+<button onclick="closeModal()">CLOSE</button>
+</div>
+</div>
+
+<script>
+let time=1800;
+let running=false;
+let room=1;
+let items=[];
+let found={};
+let doorUnlocked=false;
+let chestUnlocked=false;
+let clockSolved=false;
+let gameOver=false;
+
+const message=t=>{
+ document.getElementById('message').innerHTML=t;
+};
+function startGame(){
+ document.getElementById('overlay').style.display='none';
+ running=true;
+ message("The door slams shut behind you! A strange clock begins ticking. Explore the shop!");
+}
+setInterval(()=>{
+ if(!running||gameOver)return;
+ time--;
+ let m=Math.floor(time/60);
+ let s=time%60;
+ document.getElementById('timer').textContent=
+ String(m).padStart(2,'0')+":"+String(s).padStart(2,'0');
+ if(time<=0){
+  gameOver=true;
+  running=false;
+  endGame(false);
+ }
+},1000);
+
+function addItem(item){
+ if(!items.includes(item)){
+  items.push(item);
+  updateInventory();
+  message("You discovered: <b>"+item+"</b>! It has been added to your inventory.");
+ }
+}
+function updateInventory(){
+ document.getElementById('items').textContent=items.join(" • ")||"Empty";
+}
+function showInventory(){
+ message("YOUR INVENTORY: "+(items.join(", ")||"Nothing yet."));
+}
+function showMap(){
+ message("ROOM MAP: <br>1. The Old Toy Shop<br>2. The Secret Workshop<br>3. The Treasure Room<br><small>Find the keys to unlock each area.</small>");
+}
+function showHint(){
+ let hints=[
+ "Look closely at the teddy bear. It might be hiding something.",
+ "The clock is stopped. Perhaps its hands are trying to tell you something.",
+ "The book has a clue about the chest. Look for a number.",
+ "The chest requires a three-digit combination.",
+ "The door needs a key. Find it before trying to leave."
+ ];
+ message("💡 HINT: "+hints[Math.min(Object.keys(found).length,4)]);
+}
+function openModal(title,description,html){
+ document.getElementById('modalTitle').textContent=title;
+ document.getElementById('modalText').innerHTML=description;
+ document.getElementById('modalInput').innerHTML=html||"";
+ document.getElementById('modal').style.display='flex';
+}
+function closeModal(){
+ document.getElementById('modal').style.display='none';
+}
+
+function interact(object){
+ if(!running||gameOver)return;
+ if(room===1){
+  if(object==="bear"){
+   if(!found.bear){
+    found.bear=true;
+    addItem("Tiny brass gear");
+    message("The teddy bear has a little pocket! Inside is a brass gear. Why would a toy need this?");
+   }else message("The teddy bear is empty now.");
+  }
+  if(object==="clock"){
+   openModal("THE MYSTERIOUS CLOCK",
+    "The clock has stopped. A message is engraved underneath: <i>When the little hand points to three, time begins again.</i>",
+    '<button onclick="solveClock()">Set clock to 3:00</button>');
+  }
+  if(object==="book"){
+   openModal("THE OLD STORYBOOK",
+    "A page is marked with a strange message:<br><br><b>Three little bears sat by the door. Two went home. How many remained?</b><br><br>Remember this number.",
+    '<button onclick="bookAnswer()">I know the answer</button>');
+  }
+  if(object==="chest"){
+   openModal("THE LOCKED CHEST",
+    "A three-digit combination lock. What is the secret number?",
+    '<input id="code" maxlength="3" placeholder="000"><br><button onclick="checkChest()">UNLOCK CHEST</button>');
+  }
+  if(object==="key"){
+   if(chestUnlocked){
+    addItem("Old iron key");
+    message("You found the iron key hidden under the chest!");
+   }else message("The key is trapped inside the chest. Find the combination!");
+  }
+  if(object==="door"){
+   if(items.includes("Old iron key")){
+    room=2;nextRoom();
+   }else message("The door is locked. You need to find the iron key.");
+  }
+ }
+ else if(room===2){
+  if(object==="bear")message("A wooden robot is sitting here. Its eyes are glowing.");
+  if(object==="clock"){
+   openModal("THE WORKSHOP PUZZLE",
+    "A strange message appears: <b>5, 10, 15, 20, ?</b><br>Enter the next number.",
+    '<input id="answer" placeholder="Number"><button onclick="workshopAnswer()">SUBMIT</button>');
+  }
+  if(object==="book"){
+   if(!items.includes("Silver key"))addItem("Silver key");
+   else message("The notebook is empty.");
+  }
+  if(object==="chest"){
+   message("A strange machine is humming. You need the workshop code.");
+  }
+  if(object==="key"){
+   message("A locked cabinet. Perhaps the silver key will open it.");
+  }
+  if(object==="door"){
+   if(items.includes("Golden ticket")){
+    room=3;nextRoom();
+   }else message("The final door needs a golden ticket.");
+  }
+ }
+ else if(room===3){
+  if(object==="chest"){
+   openModal("THE FINAL TREASURE",
+    "One last riddle stands between you and freedom:<br><b>I have keys but no locks. I have space but no room. What am I?</b>",
+    '<input id="finalAnswer" placeholder="Your answer"><button onclick="finalAnswer()">ANSWER</button>');
+  }else message("Search the treasure room. The final answer is nearby!");
+  if(object==="door")endGame(true);
+ }
+}
+
+function solveClock(){
+ if(!items.includes("Tiny brass gear")){
+  message("The clock needs a missing gear!");
+ }else{
+  clockSolved=true;
+  addItem("Clock clue");
+  message("The clock starts ticking! A hidden panel opens. It reveals the number 2.");
+ }
+ closeModal();
+}
+function bookAnswer(){
+ addItem("Number clue: 1");
+ message("The answer is ONE. You found the first number of the chest code!");
+ closeModal();
+}
+function checkChest(){
+ let v=document.getElementById('code').value;
+ if(v==="213"){
+  chestUnlocked=true;
+  message("CLICK! The chest opens. Inside is an iron key!");
+  addItem("Old iron key");
+ }else{
+  message("That combination is incorrect. Think about the clues again!");
+ }
+ closeModal();
+}
+function nextRoom(){
+ let title=room===2?"The Secret Workshop":"The Treasure Room";
+ document.getElementById('roomTitle').textContent=title;
+ message("You entered "+title+"! The adventure continues. Find the next clue.");
+ document.getElementById('scene').style.background=
+ room===2?
+ "linear-gradient(#342b28,#17171b)":
+ "linear-gradient(#45341b,#17100a)";
+}
+function workshopAnswer(){
+ let v=document.getElementById('answer').value;
+ if(v==="25"){
+  addItem("Golden ticket");
+  message("Correct! A secret drawer opens and reveals a golden ticket!");
+ }else message("Not quite! Look at how much the numbers increase.");
+ closeModal();
+}
+function finalAnswer(){
+ let v=document.getElementById('finalAnswer').value.trim().toLowerCase();
+ if(v==="keyboard"){
+  message("You solved the final riddle! The treasure room unlocks!");
+  closeModal();
+  setTimeout(()=>endGame(true),700);
+ }else{
+  message("Not quite! Think about something with keys and a space bar.");
+  closeModal();
+ }
+}
+function endGame(won){
+ running=false;gameOver=true;
+ document.getElementById('overlay').style.display='flex';
+ document.querySelector('#overlay .panel').innerHTML=won?
+ '<h1>🎉 YOU ESCAPED!</h1><p>You solved the mysteries of the Forgotten Toy Shop!</p><p>The toy maker left one final message: <b>"The greatest treasure is a curious mind."</b></p><button onclick="location.reload()">PLAY AGAIN</button>':
+ '<h1>TIME IS UP!</h1><p>The shop has locked its doors again. The mysteries remain unsolved...</p><button onclick="location.reload()">TRY AGAIN</button>';
+}
+</script>
+</body>
+</html>
