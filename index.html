@@ -8,7 +8,7 @@
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;background:#100e0d;color:#f5e8d3;
+ margin:0;background:#100c09;color:#f5e8d3;
  font-family:Georgia,serif;
 }
 header{
@@ -19,18 +19,17 @@ header{
 header h2{font-size:19px;color:#e7bd80;letter-spacing:2px}
 #timer{font-size:23px;color:#f4c77d}
 main{max-width:1100px;margin:auto;padding:20px}
-#roomName{color:#e7bd80}
+#roomName{color:#e7bd80;letter-spacing:2px}
 #scene{
  height:520px;position:relative;overflow:hidden;
  border:6px solid #67442a;border-radius:8px;
  box-shadow:0 12px 40px #000;
- background:#211913;
+ background:#251912;
 }
 #backwall{
  position:absolute;inset:0 0 32% 0;
  background:
- repeating-linear-gradient(90deg,#38291f 0 95px,#2e2019 97px 100px),
- linear-gradient(#493126,#251912);
+ repeating-linear-gradient(90deg,#38291f 0 95px,#2e2019 97px 100px);
 }
 #floor{
  position:absolute;bottom:0;width:100%;height:34%;
@@ -72,30 +71,23 @@ main{max-width:1100px;margin:auto;padding:20px}
  border-radius:70px 70px 0 0;
  background:linear-gradient(90deg,#27150d,#68432b,#302015);
  display:flex;align-items:center;justify-content:center;
- font-size:32px;cursor:pointer;
+ font-size:32px;cursor:pointer;z-index:2;
  box-shadow:inset 0 0 30px #000;
 }
 #door:hover{filter:brightness(1.3)}
 #door .handle{position:absolute;right:18px;top:55%;color:#d7a34e}
+#objects{position:absolute;inset:0;z-index:3}
 .object{
  position:absolute;cursor:pointer;text-align:center;
  font-size:49px;filter:drop-shadow(0 8px 5px #000);
- transition:.2s;z-index:2;
+ transition:.2s;
 }
 .object:hover{transform:scale(1.15);filter:brightness(1.3)}
 .object small{
  display:block;font-size:12px;color:#f2d4a1;
  background:#17100dc9;padding:4px;border-radius:4px;
+ white-space:nowrap;
 }
-#bear{left:13%;bottom:17%}
-#clock{left:43%;top:12%}
-#book{right:15%;top:23%}
-#chest{left:42%;bottom:5%}
-#cabinet{right:12%;bottom:8%}
-#robot{left:17%;top:30%}
-#machine{left:40%;bottom:7%}
-#painting{left:8%;top:15%}
-#crystal{right:16%;top:15%}
 #message{
  margin-top:15px;padding:16px;
  background:#211b17;border:1px solid #75502f;
@@ -115,7 +107,7 @@ button{
 }
 button:hover{background:#a06c39}
 #modal,#intro{
- position:fixed;inset:0;background:#080604eF;
+ position:fixed;inset:0;background:#080604ed;
  display:none;align-items:center;justify-content:center;
  z-index:10;padding:20px;
 }
@@ -139,10 +131,9 @@ button:hover{background:#a06c39}
 .medium{border-color:#d4a54d}
 .hard{border-color:#c86b61}
 #feedback{color:#f2c47d;min-height:24px}
-#progress{
- height:6px;background:#38271b;margin-top:10px;
-}
+#progress{height:6px;background:#38271b;margin-top:10px}
 #bar{height:6px;background:#d1a260;width:0%;transition:.3s}
+#levelLabel{color:#b99b75;font-size:13px}
 @media(max-width:650px){
  #scene{height:440px}
  #shelf{width:150px;height:220px}
@@ -150,6 +141,7 @@ button:hover{background:#a06c39}
  #door{width:110px;left:42%;height:220px}
  .object{font-size:38px}
  header h2{font-size:13px}
+ .object small{font-size:10px}
 }
 </style>
 </head>
@@ -157,11 +149,15 @@ button:hover{background:#a06c39}
 
 <header>
  <h2>THE FORGOTTEN TOY SHOP</h2>
- <div id="timer">30:00</div>
+ <div>
+  <div id="levelLabel">SELECT YOUR DIFFICULTY</div>
+  <div id="timer">30:00</div>
+ </div>
 </header>
 
 <main>
  <h2 id="roomName">THE OLD TOY SHOP</h2>
+
  <div id="scene">
   <div id="backwall"></div>
   <div id="ceilingLight"></div>
@@ -169,9 +165,11 @@ button:hover{background:#a06c39}
   <div id="rug"></div>
   <div id="window"></div>
   <div id="shelf"></div>
+
   <div id="door" onclick="clickObject('door')">
    🔒<span class="handle">●</span>
   </div>
+
   <div id="objects"></div>
  </div>
 
@@ -188,6 +186,7 @@ button:hover{background:#a06c39}
  <div id="inventory">
   <b>YOUR INVENTORY:</b> <span id="items">Empty</span>
  </div>
+
  <div id="progress"><div id="bar"></div></div>
 </main>
 
@@ -228,19 +227,34 @@ let attempts=0;
 
 const settings={
  easy:{
-  time:2400,code:'317',sequence:'25',
-  riddle:'keyboard',hints:99,
-  clues:['3','1','7']
+  time:2400,
+  code:'317',
+  sequence:'25',
+  hints:99,
+  first:3,
+  second:1,
+  third:7,
+  pattern:'5, 10, 15, 20, ?'
  },
  medium:{
-  time:1800,code:'482',sequence:'36',
-  riddle:'keyboard',hints:4,
-  clues:['4','8','2']
+  time:1800,
+  code:'482',
+  sequence:'30',
+  hints:4,
+  first:4,
+  second:8,
+  third:2,
+  pattern:'6, 12, 18, 24, ?'
  },
  hard:{
-  time:1500,code:'629',sequence:'48',
-  riddle:'keyboard',hints:2,
-  clues:['6','2','9']
+  time:1500,
+  code:'629',
+  sequence:'40',
+  hints:2,
+  first:6,
+  second:2,
+  third:9,
+  pattern:'8, 16, 24, 32, ?'
  }
 };
 
@@ -248,6 +262,8 @@ function start(difficulty){
  level=difficulty;
  time=settings[level].time;
  document.getElementById('intro').style.display='none';
+ document.getElementById('levelLabel').textContent=
+  level.toUpperCase()+' DIFFICULTY';
  running=true;
  loadRoom();
  updateTimer();
@@ -260,6 +276,7 @@ function updateTimer(){
  document.getElementById('timer').textContent=
  String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
 }
+
 setInterval(()=>{
  if(!running)return;
  time--;
@@ -273,90 +290,115 @@ setInterval(()=>{
 function say(t){
  document.getElementById('message').innerHTML=t;
 }
+
 function addItem(item){
  if(!items.includes(item)){
   items.push(item);
   document.getElementById('items').textContent=items.join(' • ');
  }
 }
+
 function updateProgress(){
  let count=Object.values(solved).filter(Boolean).length;
  document.getElementById('bar').style.width=
- Math.min(100,count/8*100)+'%';
+ Math.min(100,count/10*100)+'%';
 }
+
 function inventory(){
- say('<b>BACKPACK:</b><br>'+
+ say('<b>YOUR BACKPACK:</b><br>'+
  (items.join('<br>')||'You have not collected anything yet.'));
 }
+
 function showProgress(){
  say('You are in room '+room+' of 3.<br>'+
  'Puzzles solved: '+Object.values(solved).filter(Boolean).length);
 }
+
 function hint(){
+ let hints=[
+ 'The teddy bear has something hidden inside its pocket.',
+ 'The clock needs a missing gear. Look for it!',
+ 'The storybook contains a math riddle.',
+ 'The teddy bear has a second secret. Look carefully!',
+ 'Put the three numbers in the order: clock, book, teddy bear.',
+ 'The robot has something you need to activate the machine.',
+ 'The machine follows a number pattern.',
+ 'The workshop cabinet opens after the machine is activated.',
+ 'The portrait and crystal hide the final clues.',
+ 'The final answer has keys and a space bar.'
+ ];
+
+ let index=Math.min(
+  Object.values(solved).filter(Boolean).length,
+  hints.length-1
+ );
+
  if(hintsUsed>=settings[level].hints){
   say('You have used all your hints!');
   return;
  }
+
  hintsUsed++;
- let h=[
- 'The teddy bear has something hidden inside.',
- 'The clock may have a clue about its missing time.',
- 'The old book contains a number.',
- 'You need three numbers to unlock the chest.',
- 'The workshop machine has a number pattern.',
- 'The cabinet has a hidden key.',
- 'Look around the final treasure room.',
- 'The final riddle asks about something with keys and space.'
- ];
- let index=Math.min(Object.values(solved).filter(Boolean).length,7);
- say('💡 HINT: '+h[index]);
+ say('💡 HINT: '+hints[index]);
 }
 
 function loadRoom(){
  let objects=[];
  const scene=document.getElementById('scene');
+
  if(room===1){
-  document.getElementById('roomName').textContent='ROOM 1 — THE OLD TOY SHOP';
+  document.getElementById('roomName').textContent=
+   'ROOM 1 — THE OLD TOY SHOP';
   scene.style.background='#251912';
+
   objects=[
-   ['🧸','bear','The Teddy Bear'],
-   ['🕰️','clock','The Grandfather Clock'],
-   ['📕','book','The Storybook'],
-   ['🧰','chest','The Locked Chest']
-  ];
- }else if(room===2){
-  document.getElementById('roomName').textContent='ROOM 2 — THE SECRET WORKSHOP';
-  scene.style.background='#20201d';
-  objects=[
-   ['🤖','robot','The Toy Robot'],
-   ['⚙️','machine','The Gear Machine'],
-   ['🗄️','cabinet','The Cabinet'],
-   ['📜','book','The Workshop Notes']
-  ];
- }else{
-  document.getElementById('roomName').textContent='ROOM 3 — THE TREASURE ROOM';
-  scene.style.background='#302312';
-  objects=[
-   ['🖼️','painting','The Portrait'],
-   ['💎','crystal','The Crystal'],
-   ['🧰','chest','The Final Box'],
-   ['🔐','cabinet','The Final Lock']
+   ['🧸','bear','Teddy Bear',12,45],
+   ['🕰️','clock','Grandfather Clock',42,12],
+   ['📕','book','Storybook',72,26],
+   ['🧰','chest','Locked Chest',39,68]
   ];
  }
+ else if(room===2){
+  document.getElementById('roomName').textContent=
+   'ROOM 2 — THE SECRET WORKSHOP';
+  scene.style.background='#20201d';
+
+  objects=[
+   ['🤖','robot','Toy Robot',12,35],
+   ['⚙️','machine','Gear Machine',40,67],
+   ['🗄️','cabinet','Locked Cabinet',72,45],
+   ['📜','book','Workshop Notes',28,15]
+  ];
+ }
+ else{
+  document.getElementById('roomName').textContent=
+   'ROOM 3 — THE TREASURE ROOM';
+  scene.style.background='#302312';
+
+  objects=[
+   ['🖼️','painting','Old Portrait',9,15],
+   ['💎','crystal','Glowing Crystal',73,18],
+   ['🧰','chest','Final Treasure Box',39,65],
+   ['🔐','cabinet','Final Lock',70,65]
+  ];
+ }
+
  const container=document.getElementById('objects');
  container.innerHTML='';
- objects.forEach((o,i)=>{
+
+ objects.forEach(o=>{
   let el=document.createElement('div');
   el.className='object';
-  el.id=o[1];
-  el.style.left=[12,42,70,40][i]+'%';
-  el.style.top=[35,15,38,65][i]+'%';
+  el.style.left=o[3]+'%';
+  el.style.top=o[4]+'%';
   el.innerHTML=o[0]+'<small>'+o[2]+'</small>';
   el.onclick=()=>clickObject(o[1]);
   container.appendChild(el);
  });
+
  document.getElementById('door').innerHTML=
- room===3?'🚪<span class="handle">●</span>':'🔒<span class="handle">●</span>';
+ room===3?'🚪<span class="handle">●</span>':
+ '🔒<span class="handle">●</span>';
 }
 
 function open(title,description,html){
@@ -366,6 +408,7 @@ function open(title,description,html){
  document.getElementById('feedback').textContent='';
  document.getElementById('modal').style.display='flex';
 }
+
 function closeModal(){
  document.getElementById('modal').style.display='none';
 }
@@ -373,167 +416,269 @@ function closeModal(){
 function clickObject(o){
  if(!running)return;
 
+ // ROOM ONE
  if(room===1){
+
   if(o==='bear'){
    if(!solved.bear){
     solved.bear=true;
     addItem('Brass gear');
-    say('You discover a small brass gear sewn into the teddy bear!');
-   }else say('The teddy bear is empty now.');
+
+    say('You discover a brass gear sewn into the teddy bear. But wait! There is also a tiny folded paper in its pocket. It says: <b>"The third number is '+settings[level].third+'."</b>');
+    addItem('Number clue: '+settings[level].third);
+   }else{
+    say('The teddy bear is empty now. You already collected its clues.');
+   }
   }
+
   if(o==='clock'){
    open('THE GRANDFATHER CLOCK',
-    'The clock is stopped. A message reads:<br><br><i>"Time begins when the little hand reaches '+settings[level].clues[0]+'."</i>',
-    '<button onclick="solveClock()">Set the clock</button>');
+    'The clock has stopped. A note reads:<br><br><b>"The first number is the number of sides on the shape drawn on the clock face."</b><br><br>Look at the shape: it is a '+(level==='easy'?'triangle':level==='medium'?'square':'hexagon')+'.',
+    '<button onclick="solveClock()">START THE CLOCK</button>');
   }
+
   if(o==='book'){
-   open('THE STORYBOOK',
-    'A mysterious page reads:<br><br>"The shopkeeper had '+settings[level].clues[1]+' wooden soldiers. He hid them all in a secret box."<br><br>Remember the number.',
-    '<button onclick="bookClue()">Collect clue</button>');
+   let question=level==='easy'?
+    'Three little bears sat by the door. Two went home. How many remained?':
+    level==='medium'?
+    'Ten wooden soldiers stood in a row. Two went home. How many remained?':
+    'Five toy soldiers stood in a row. Three went home. How many remained?';
+
+   open('THE OLD STORYBOOK',
+    'A mysterious page reads:<br><br><b>'+question+'</b><br><br>This is your second number.',
+    '<input id="bookAnswer" placeholder="Your answer"><br><button onclick="solveBook()">SUBMIT</button>');
   }
+
   if(o==='chest'){
    open('THE LOCKED CHEST',
-    'Three number wheels stand between you and the contents of this chest. Find all three clues.',
+    'The chest has three number wheels. Enter the numbers in the order you discovered them:<br><br>1. Clock<br>2. Storybook<br>3. Teddy bear',
     '<input id="code" maxlength="3" placeholder="000"><br><button onclick="checkChest()">TURN LOCK</button>');
   }
+
   if(o==='door'){
    if(solved.chest){
-    room=2;loadRoom();
-    say('The door creaks open. You step into the toy maker’s secret workshop.');
-   }else say('The door is locked. Find the iron key hidden in the chest.');
+    room=2;
+    loadRoom();
+    say('The door creaks open. You step into the toy maker’s secret workshop!');
+   }else{
+    say('The door is locked. Find the iron key inside the chest.');
+   }
   }
  }
+
+ // ROOM TWO
  else if(room===2){
+
   if(o==='robot'){
    if(!solved.robot){
     solved.robot=true;
     addItem('Robot battery');
-    say('The robot opens its chest compartment. A battery falls out!');
-   }else say('The robot has already given you its battery.');
+    say('The robot opens its chest compartment. A battery falls out! You may need it.');
+   }else{
+    say('The robot is now missing its battery.');
+   }
   }
+
   if(o==='machine'){
+   let pattern=settings[level].pattern;
    open('THE GEAR MACHINE',
-    'The machine displays a sequence:<br><br><b>5, 10, 15, 20, ?</b><br><br>Enter the next number.',
-    '<input id="sequence" placeholder="Answer"><button onclick="checkSequence()">SUBMIT</button>');
+    'The machine displays a number sequence:<br><br><b>'+pattern+'</b><br><br>What number comes next? You need the robot battery first.',
+    '<input id="sequence" placeholder="Answer"><br><button onclick="checkSequence()">START MACHINE</button>');
   }
+
   if(o==='book'){
-   open('WORKSHOP NOTES',
-    'The toy maker wrote: "The machine needs power. Find the battery and enter the correct sequence."',
+   open('THE WORKSHOP NOTES',
+    'The toy maker wrote:<br><br>"The machine needs power. The robot carries a battery. Follow the number pattern to activate the machine."',
     '<button onclick="closeModal()">UNDERSTOOD</button>');
   }
+
   if(o==='cabinet'){
    open('THE LOCKED CABINET',
-    'The cabinet has a keyhole and a mysterious symbol.',
+    'A small golden ticket is visible through the glass. The cabinet has an electronic lock.',
     '<button onclick="openCabinet()">TRY THE CABINET</button>');
   }
+
   if(o==='door'){
    if(solved.ticket){
-    room=3;loadRoom();
-    say('You found the secret passage! The treasure room awaits.');
-   }else say('You need the golden ticket to open this door.');
+    room=3;
+    loadRoom();
+    say('You found the secret passage! You enter the mysterious treasure room.');
+   }else{
+    say('The door needs the golden ticket from the locked cabinet.');
+   }
   }
  }
+
+ // ROOM THREE
  else{
+
   if(o==='painting'){
-   open('THE OLD PORTRAIT',
-    'The toy maker is holding a strange note. It says: "The final answer is something every musician and computer user knows."',
-    '<button onclick="collectPortrait()">Take note</button>');
+   if(!solved.portrait){
+    open('THE OLD PORTRAIT',
+     'The toy maker is holding a note:<br><br>"I have keys but no locks. I have space but no room. You can enter, but cannot go inside."<br><br>Keep this clue for the final puzzle.',
+     '<button onclick="collectPortrait()">TAKE THE NOTE</button>');
+   }else{
+    say('The portrait has already revealed its secret.');
+   }
   }
+
   if(o==='crystal'){
    if(!solved.crystal){
     solved.crystal=true;
     addItem('Glowing crystal');
-    say('The crystal lights up and reveals a hidden message!');
-   }else say('The crystal has already revealed its secret.');
+    say('The crystal lights up! A message appears: "The final answer is something used to type on a computer."');
+   }else{
+    say('The crystal has already revealed its secret.');
+   }
   }
+
   if(o==='chest'||o==='cabinet'||o==='door'){
-   open('THE FINAL ESCAPE',
-    'One final riddle:<br><br><b>I have keys but no locks. I have space but no room. You can enter, but you cannot go inside. What am I?</b>',
-    '<input id="final" placeholder="Your answer"><br><button onclick="finalPuzzle()">UNLOCK THE EXIT</button>');
+   if(solved.portrait&&solved.crystal){
+    open('THE FINAL ESCAPE',
+     'You have discovered both final clues!<br><br><b>I have keys but no locks. I have space but no room. You can enter, but you cannot go inside. What am I?</b>',
+     '<input id="final" placeholder="Your answer"><br><button onclick="finalPuzzle()">UNLOCK THE EXIT</button>');
+   }else{
+    say('Something is missing! Search the portrait and the glowing crystal first.');
+   }
   }
  }
+
  updateProgress();
 }
 
+// ROOM ONE PUZZLES
+
 function solveClock(){
  if(!solved.bear){
-  document.getElementById('feedback').textContent='Something is missing. Find the gear first!';
+  document.getElementById('feedback').textContent=
+   'Find the brass gear inside the teddy bear first!';
   return;
  }
+
  solved.clock=true;
- addItem('Clock clue');
- say('The clock begins ticking! A small drawer opens and reveals a clue.');
+ addItem('Clock clue: '+settings[level].first);
+
+ say('The clock starts ticking! Your first number is <b>'+
+ settings[level].first+'</b>.');
  closeModal();
  updateProgress();
 }
-function bookClue(){
- solved.book=true;
- addItem('Book clue');
- say('You collected a number from the old storybook.');
- closeModal();
- updateProgress();
-}
-function checkChest(){
- let v=document.getElementById('code').value;
- if(v===settings[level].code&&solved.bear&&solved.clock&&solved.book){
-  solved.chest=true;
-  addItem('Old iron key');
-  say('CLICK! The chest opens. You found an iron key!');
+
+function solveBook(){
+ let answer=document.getElementById('bookAnswer').value.trim();
+
+ if(answer===String(settings[level].second)){
+  solved.book=true;
+  addItem('Book clue: '+settings[level].second);
+  say('Correct! Your second number is <b>'+settings[level].second+'</b>.');
   closeModal();
   updateProgress();
  }else{
   document.getElementById('feedback').textContent=
-   'Wrong combination! Find all the clues and try again.';
+   'Try again! Count how many toy soldiers are left.';
+ }
+}
+
+function checkChest(){
+ let code=document.getElementById('code').value;
+
+ if(code===settings[level].code&&
+    solved.bear&&solved.clock&&solved.book){
+
+  solved.chest=true;
+  addItem('Old iron key');
+
+  say('🎉 CLICK! The chest opens! You found the old iron key. The first room is complete!');
+  closeModal();
+  updateProgress();
+
+ }else{
+  document.getElementById('feedback').textContent=
+   'Wrong combination! Make sure you have all three clues and put them in the right order.';
   attempts++;
  }
 }
+
+// ROOM TWO PUZZLES
+
 function checkSequence(){
- let v=document.getElementById('sequence').value;
- if(v===settings[level].sequence&&solved.robot){
+ let answer=document.getElementById('sequence').value.trim();
+
+ if(!solved.robot){
+  document.getElementById('feedback').textContent=
+   'The machine needs power! Find the robot battery first.';
+  return;
+ }
+
+ if(answer===settings[level].sequence){
   solved.machine=true;
-  say('The machine roars to life! A golden ticket drops out.');
-  addItem('Golden ticket');
-  solved.ticket=true;
+  addItem('Activated machine code');
+  say('The machine roars to life! The cabinet begins glowing.');
   closeModal();
   updateProgress();
  }else{
   document.getElementById('feedback').textContent=
-   'Incorrect! Check the pattern and make sure the robot has its battery.';
+   'Incorrect! Look at how much each number increases.';
  }
 }
+
 function openCabinet(){
  if(solved.machine){
   solved.cabinet=true;
-  addItem('Secret workshop key');
-  say('The cabinet opens and reveals a secret workshop key!');
+  solved.ticket=true;
+  addItem('Golden ticket');
+
+  say('The cabinet unlocks! Inside is a golden ticket. You can now open the secret passage.');
   closeModal();
+  updateProgress();
  }else{
-  document.getElementById('feedback').textContent='The machine must be activated first.';
+  document.getElementById('feedback').textContent=
+   'The machine must be activated first!';
  }
 }
+
+// ROOM THREE PUZZLES
+
 function collectPortrait(){
  solved.portrait=true;
  addItem('Final riddle clue');
- say('You discover the final clue in the portrait!');
+ say('You collected the final riddle clue!');
  closeModal();
  updateProgress();
 }
+
 function finalPuzzle(){
  let answer=document.getElementById('final').value.trim().toLowerCase();
+
  if(answer==='keyboard'&&solved.portrait&&solved.crystal){
   closeModal();
   finish(true);
  }else{
   document.getElementById('feedback').textContent=
-   'Not quite! Find all the clues and think about the riddle.';
+   'Not quite! Think about something with keys and a space bar.';
  }
 }
+
+// END GAME
+
 function finish(won){
  running=false;
+
  document.getElementById('intro').style.display='flex';
+
  document.querySelector('#intro .panel').innerHTML=won?
- '<h1>🏆 YOU ESCAPED!</h1><p>You solved every mystery and escaped the Forgotten Toy Shop!</p><h2>ESCAPE EXPERT!</h2><p>Difficulty: '+level.toUpperCase()+'</p><p>Time remaining: '+Math.floor(time/60)+' minutes</p><button onclick="location.reload()">PLAY AGAIN</button>':
- '<h1>⏰ TIME IS UP!</h1><p>The toy shop has locked its doors. The mystery continues...</p><button onclick="location.reload()">TRY AGAIN</button>';
+ '<h1>🏆 YOU ESCAPED!</h1>'+
+ '<p>You solved every mystery and escaped the Forgotten Toy Shop!</p>'+
+ '<h2>ESCAPE EXPERT!</h2>'+
+ '<p>Difficulty: '+level.toUpperCase()+'</p>'+
+ '<p>Time remaining: '+Math.floor(time/60)+' minutes</p>'+
+ '<p>The toy maker left you a final message:</p>'+
+ '<p><i>"The greatest treasure is a curious mind."</i></p>'+
+ '<button onclick="location.reload()">PLAY AGAIN</button>'
+ :
+ '<h1>⏰ TIME IS UP!</h1>'+
+ '<p>The toy shop has locked its doors again. The mysteries remain unsolved...</p>'+
+ '<button onclick="location.reload()">TRY AGAIN</button>';
 }
 </script>
 </body>
